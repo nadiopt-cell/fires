@@ -1,0 +1,6 @@
+{
+  "firms_map_key": "",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "max_output_pixels": 30000000
+}

@@ -1,0 +1,17 @@
+.git
+.github
+.idea
+.vscode
+__pycache__
+*.pyc
+*.pyo
+config.local.json
+config.local.json.tmp
+output
+tmp
+data
+docs
+scripts
+README.md
+*.md
+.env

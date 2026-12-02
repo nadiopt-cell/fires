@@ -1,0 +1,11 @@
+config.local.json
+config.local.json.tmp
+output/
+tmp/
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.vscode/
+.env
+data/

@@ -1,0 +1,31 @@
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	basic_auth {
+		{$AUTH_USER} {$AUTH_HASH}
+	}
+
+	request_body {
+		max_size 25MB
+	}
+
+	reverse_proxy app:8765 {
+		transport http {
+			read_timeout 300s
+			write_timeout 300s
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
