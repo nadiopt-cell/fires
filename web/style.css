@@ -243,3 +243,14 @@ code { background: #f3efe8; padding: 1px 4px; border-radius: 4px; font-size: 11p
 .original-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .original-links a { font-size: 11.5px; color: var(--blue); text-decoration: none; }
 .original-links a:hover { text-decoration: underline; }
+/* Вершины при рисовании/редактировании: маленькие полупрозрачные точки */
+.leaflet-editing-icon {
+  width: 7px !important;
+  height: 7px !important;
+  margin-left: -3.5px !important;
+  margin-top: -3.5px !important;
+  background: rgba(217, 72, 15, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
