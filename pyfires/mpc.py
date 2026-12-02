@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urlencode
 
-from . import net
+from . import config, net
 from .errors import UserError
 from .stac import COLLECTIONS
 
@@ -66,7 +66,8 @@ def register_mosaic(sensor: str, ids: list, aoi: dict, date: str) -> str:
 
 def preview_layers(sensor: str, search_id: str) -> list:
     collection = COLLECTIONS[sensor]
-    url_base = f"{DATA_API}/mosaic/{search_id}/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}.png"
+    base = "/mpc/api/data/v1" if config.SERVER_MODE else DATA_API
+    url_base = f"{base}/mosaic/{search_id}/tiles/WebMercatorQuad/{{z}}/{{x}}/{{y}}.png"
     result = []
     for layer in PREVIEW_LAYERS[sensor]:
         params = [("collection", collection), ("asset_as_band", "true"),

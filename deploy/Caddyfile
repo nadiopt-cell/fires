@@ -10,10 +10,19 @@
 		max_size 25MB
 	}
 
-	reverse_proxy app:8765 {
-		transport http {
-			read_timeout 300s
-			write_timeout 300s
+	handle_path /mpc/* {
+		reverse_proxy https://planetarycomputer.microsoft.com {
+			header_up Host planetarycomputer.microsoft.com
+			header_up -Authorization
+		}
+	}
+
+	handle {
+		reverse_proxy app:8765 {
+			transport http {
+				read_timeout 300s
+				write_timeout 300s
+			}
 		}
 	}
 
