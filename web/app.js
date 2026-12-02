@@ -337,6 +337,7 @@ function renderLayers(layers) {
     const tile = L.tileLayer(layer.url, {
       opacity: Number($("opacity").value) / 100,
       maxZoom: 16,
+      zIndex: 10,
       attribution: "Copernicus / USGS via Microsoft Planetary Computer",
     });
 
