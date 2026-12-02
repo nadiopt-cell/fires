@@ -202,6 +202,11 @@ function resetResults() {
   $("firmsWarnings").innerHTML = "";
   $("firmsCsv").disabled = true;
   $("firmsShp").disabled = true;
+  const firmsVisible = $("firmsVisible");
+  if (firmsVisible) {
+    firmsVisible.checked = true;
+    firmsVisible.disabled = true;
+  }
 }
 
 $("fixAoi").addEventListener("click", async () => {
@@ -484,6 +489,13 @@ function renderFirms(data) {
     marker.addTo(firesGroup);
   });
 
+  const firmsVisible = $("firmsVisible");
+  if (firmsVisible) {
+    firmsVisible.disabled = false;
+    firmsVisible.checked = true;
+  }
+  firesGroup.addTo(map);
+
   const stats = $("firmsStats");
   stats.classList.remove("hidden");
   const bySource = Object.entries(data.stats?.by_source || {})
@@ -508,6 +520,15 @@ function renderFirms(data) {
     });
   }
 }
+
+$("firmsVisible").addEventListener("change", () => {
+  if (!state.firms || !(state.firms.features || []).length) return;
+  if ($("firmsVisible").checked) {
+    firesGroup.addTo(map);
+  } else {
+    map.removeLayer(firesGroup);
+  }
+});
 
 function renderWarnings(warnings) {
   const box = $("firmsWarnings");
