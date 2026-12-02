@@ -304,7 +304,14 @@ async function selectDate(date, element) {
     state.activeLayer = null;
 
     renderLayers(data.layers);
-    setNote("mosaicInfo", `✅ ${date} · сцен в мозаике: ${data.scenes}`);
+    const coverage = data.coverage ?? 1;
+    const pct = Math.round(coverage * 100);
+    setNote("mosaicInfo", `✅ ${date} · сцен: ${data.scenes} · покрытие ${pct}%`,
+      coverage >= 0.9 ? "ok" : "");
+    if (coverage < 0.9) {
+      toast(`Сцены покрывают только ${pct}% области. Попробуйте Landsat или больший период.`,
+        "wait", 9000);
+    }
     applySceneDates(date);
   } catch (error) {
     setNote("mosaicInfo", "");

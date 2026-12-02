@@ -219,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
             "application/javascript", "application/json"
         ):
             content_type += "; charset=utf-8"
-        cache = "no-cache" if relative == "index.html" else "public, max-age=3600"
+        cache = "no-cache" if relative in ("index.html", "app.js", "style.css") else "public, max-age=3600"
         self._send(200, target.read_bytes(), content_type, cache=cache)
 
     def _rate(self, attr: str, message: str) -> None:
@@ -312,18 +312,20 @@ class Handler(BaseHTTPRequestHandler):
         date = payload.get("date") or ""
         max_cloud = float(payload.get("max_cloud", 100))
 
-        features = stac.search_items(sensor, aoi, date, date, max_cloud)
+        features = stac.search_items(sensor, aoi, date, date, 100)
         if not features:
             raise UserError("За выбранную дату сцен не найдено.")
 
         selected = stac.select_items_for_aoi(features, aoi)
         ids = [f["id"] for f in selected]
         search_id = mpc.register_mosaic(sensor, ids, aoi, date)
+        coverage = stac.coverage_fraction(selected, aoi)
 
         self._json({
             "searchid": search_id,
             "collection": stac.collection_for(sensor),
             "scenes": len(selected),
+            "coverage": round(coverage, 3),
             "ids": ids,
             "layers": mpc.preview_layers(sensor, search_id),
         })
@@ -398,7 +400,7 @@ class Handler(BaseHTTPRequestHandler):
             if cached:
                 body, filename = cached
             else:
-                features = stac.search_items(sensor, aoi, date, date, max_cloud)
+                features = stac.search_items(sensor, aoi, date, date, 100)
                 if not features:
                     raise UserError("За выбранную дату сцен не найдено.")
 

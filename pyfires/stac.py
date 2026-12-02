@@ -101,6 +101,29 @@ def group_by_date(features: list) -> list:
     return result
 
 
+def coverage_fraction(features: list, aoi: dict, steps: int = 24) -> float:
+    """Какая доля AOI покрыта объединением футпринтов сцен (0..1)."""
+    west, south, east, north = bbox(aoi)
+    samples = []
+    for i in range(steps):
+        lon = west + (east - west) * (i + 0.5) / steps
+        for j in range(steps):
+            lat = south + (north - south) * (j + 0.5) / steps
+            if point_in_geom(lon, lat, aoi):
+                samples.append((lon, lat))
+    if not samples:
+        return 0.0
+
+    covered = 0
+    for lon, lat in samples:
+        for feature in features:
+            geometry = feature.get("geometry")
+            if geometry and point_in_geom(lon, lat, geometry):
+                covered += 1
+                break
+    return covered / len(samples)
+
+
 def select_items_for_aoi(features: list, aoi: dict, max_items: int = 6) -> list:
     """Жадно набирает наименее облачные сцены, пока не покроют AOI.
 
