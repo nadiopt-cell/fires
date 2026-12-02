@@ -26,15 +26,11 @@ const baseOsm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
   maxZoom: 19,
   attribution: "&copy; OpenStreetMap contributors",
 });
-const baseLight = L.tileLayer(
-  "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  { maxZoom: 19, attribution: "&copy; CARTO" }
-);
 
 baseEsri.addTo(map);
 L.control
   .layers(
-    { "Esri Imagery": baseEsri, OpenStreetMap: baseOsm, "Светлая": baseLight },
+    { "Esri Imagery": baseEsri, OpenStreetMap: baseOsm },
     null,
     { position: "topright", collapsed: true }
   )
