@@ -77,6 +77,31 @@ map.on(L.Draw.Event.CREATED, (event) => {
   );
 });
 
+function startDrawing(type) {
+  const mode = drawControl._toolbars.draw._modes[type];
+  if (!mode || !mode.handler) {
+    toast("Инструмент рисования не загрузился. Обновите страницу.", "err", 6000);
+    return;
+  }
+  Object.values(drawControl._toolbars.draw._modes).forEach((m) => {
+    if (m.handler) m.handler.disable();
+  });
+  mode.handler.enable();
+  map.getContainer().style.cursor = "crosshair";
+  setNote(
+    "aoiNote",
+    type === "polygon"
+      ? "Кликайте по карте, двойной клик — завершить."
+      : "Растяните прямоугольник на карте.",
+    "warn"
+  );
+}
+
+document.getElementById("drawPolygon").addEventListener("click", () => startDrawing("polygon"));
+document.getElementById("drawRectangle").addEventListener("click", () => startDrawing("rectangle"));
+map.on("draw:drawstop", () => { map.getContainer().style.cursor = ""; });
+map.on("draw:created", () => { map.getContainer().style.cursor = ""; });
+
 /* ---------- утилиты ---------- */
 
 let toastTimer = null;

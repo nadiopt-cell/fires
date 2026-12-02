@@ -23,8 +23,12 @@
     <div class="scroll">
       <section class="card">
         <h2><span class="step">1</span> Область интереса</h2>
-        <p class="hint">Нарисуйте полигон или прямоугольник кнопкой ✏️ на карте,
-          затем зафиксируйте область.</p>
+        <p class="hint">Нарисуйте полигон или прямоугольник, затем зафиксируйте область.</p>
+        <div class="btn-grid">
+          <button id="drawPolygon" class="btn">✏️ Полигон</button>
+          <button id="drawRectangle" class="btn">▭ Прямоугольник</button>
+        </div>
+        <p class="hint small">Кликайте по карте, двойной клик — завершить. Esc — отмена.</p>
         <button id="fixAoi" class="btn btn-primary">📌 Зафиксировать область</button>
         <div id="aoiStats" class="stats hidden"></div>
         <p id="aoiNote" class="note">Область пока не задана.</p>
