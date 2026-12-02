@@ -98,10 +98,12 @@ def build_geotiff(aoi: dict, sensor: str, items: list, mode: str = "channels",
     left, bottom, right, top, width, height = _grid((west, south, east, north), dst_crs, resolution)
     pixels = width * height
     if pixels > max_pixels:
-        suggested = math.ceil(resolution * math.sqrt(pixels / max_pixels))
+        needed = resolution * math.sqrt(pixels / max_pixels)
+        choices = sorted(ALLOWED_RESOLUTION[sensor])
+        suggested = next((value for value in choices if value >= needed), choices[-1])
         raise UserError(
-            f"Область слишком большая для {resolution} м: {width}×{height} px "
-            f"({pixels / 1e6:.1f} млн). Уменьшите AOI или выберите {suggested} м."
+            f"Область слишком большая для {resolution:g} м: {width}×{height} px "
+            f"({pixels / 1e6:.1f} млн). Уменьшите AOI или выберите {suggested:g} м."
         )
     if width > 20000 or height > 20000:
         raise UserError("Слишком большая сетка. Уменьшите AOI или разрешение.")
