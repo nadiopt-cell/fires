@@ -13,14 +13,14 @@ DATA_API = "https://planetarycomputer.microsoft.com/api/data/v1"
 # Композиты для превью. rescale — по сырым DN, как их хранит MPC.
 PREVIEW_LAYERS = {
     "sentinel2": [
-        {"id": "rgb", "title": "Естественные цвета", "assets": ["B04", "B03", "B02"], "rescale": "0,3000"},
-        {"id": "fire", "title": "Пожары (B12-B8A-B4)", "assets": ["B12", "B8A", "B04"], "rescale": "0,5000"},
-        {"id": "urban", "title": "Город (B12-B11-B4)", "assets": ["B12", "B11", "B04"], "rescale": "0,5000"},
-        {"id": "geology", "title": "Геология / гари (B11-B8A-B4)", "assets": ["B11", "B8A", "B04"], "rescale": "0,4000"},
+        {"id": "rgb", "title": "Естественные цвета", "assets": ["B04", "B03", "B02"], "rescale": "0,3000", "gamma": 1.3},
+        {"id": "fire", "title": "Пожары (B12-B8A-B4)", "assets": ["B12", "B8A", "B04"], "rescale": "0,5000", "gamma": 1.2},
+        {"id": "urban", "title": "Город (B12-B11-B4)", "assets": ["B12", "B11", "B04"], "rescale": "0,5000", "gamma": 1.2},
+        {"id": "geology", "title": "Геология / гари (B11-B8A-B4)", "assets": ["B11", "B8A", "B04"], "rescale": "0,4000", "gamma": 1.2},
     ],
     "landsat": [
-        {"id": "rgb", "title": "Естественные цвета", "assets": ["red", "green", "blue"], "rescale": "7000,20000"},
-        {"id": "fire", "title": "Пожары (SWIR2-SWIR1-NIR)", "assets": ["swir22", "swir16", "nir08"], "rescale": "7000,30000"},
+        {"id": "rgb", "title": "Естественные цвета", "assets": ["red", "green", "blue"], "rescale": "7000,20000", "gamma": 1.3},
+        {"id": "fire", "title": "Пожары (SWIR2-SWIR1-NIR)", "assets": ["swir22", "swir16", "nir08"], "rescale": "7000,30000", "gamma": 1.2},
     ],
 }
 
@@ -74,6 +74,8 @@ def preview_layers(sensor: str, search_id: str) -> list:
                   ("pixel_selection", "first"), ("return_mask", "false"),
                   ("rescale", layer["rescale"])]
         params += [("assets", asset) for asset in layer["assets"]]
+        if layer.get("gamma"):
+            params.append(("color_formula", f"gamma RGB {layer['gamma']}"))
         result.append({
             "id": layer["id"],
             "title": layer["title"],
