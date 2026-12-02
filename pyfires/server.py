@@ -23,7 +23,7 @@ from .errors import UserError
 from .geometry import area_perimeter, validate_aoi
 
 MAX_BODY = 20 * 1024 * 1024
-CACHE_VERSION = "v1"
+CACHE_VERSION = "v2"
 APP_VERSION = "1.1"
 
 

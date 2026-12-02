@@ -23,8 +23,9 @@ PREVIEW_LAYERS = {
         {"id": "geology", "title": "Геология / гари (B11-B8A-B4)", "assets": ["B11", "B8A", "B04"], "rescale": "0,4000", "gamma": 1.2},
     ],
     "landsat": [
-        {"id": "rgb", "title": "Естественные цвета", "assets": ["red", "green", "blue"], "rescale": "7000,20000", "gamma": 1.3},
-        {"id": "fire", "title": "Пожары (SWIR2-SWIR1-NIR)", "assets": ["swir22", "swir16", "nir08"], "rescale": "7000,30000", "gamma": 1.2},
+        {"id": "rgb", "title": "Естественные цвета", "assets": ["red", "green", "blue"], "rescale": "7273,18182", "gamma": 1.3},
+        {"id": "fire", "title": "Пожары (SWIR2-SWIR1-NIR)", "assets": ["swir22", "swir16", "nir08"], "rescale": "7273,25455", "gamma": 1.2},
+        {"id": "burn", "title": "Гари (SWIR2-NIR-Red)", "assets": ["swir22", "nir08", "red"], "rescale": "7273,25455", "gamma": 1.2},
     ],
 }
 
