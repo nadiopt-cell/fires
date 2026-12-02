@@ -129,8 +129,9 @@
           <label class="field">
             <span>Содержимое</span>
             <select id="tifMode">
+              <option value="view">Как на экране (текущий слой)</option>
               <option value="channels">Каналы (reflectance)</option>
-              <option value="rgb">RGB-композит</option>
+              <option value="rgb">RGB (естественные цвета)</option>
             </select>
           </label>
           <label class="field">
@@ -146,8 +147,9 @@
         <label class="checkline"><input type="checkbox" id="maskClouds" checked>
           Маскировать облака и тени (SCL/QA)</label>
         <button id="exportTif" class="btn btn-primary">⬇ Скачать GeoTIFF</button>
-        <p class="hint small">Каналы: B02, B03, B04, B08, B8A, B11, B12 (Landsat: blue…SWIR2),
-          float32, reflectance. Если AOI слишком большой — уменьшите разрешение.</p>
+        <p class="hint small">«Как на экране» — 8-битный RGB выбранного композита
+          (пожар/город/геология) с тем же стретчем и gamma. «Каналы» — 7-band
+          reflectance (B02…B12) для анализа. Для больших AOI уменьшите разрешение.</p>
       </section>
 
       <section class="card">

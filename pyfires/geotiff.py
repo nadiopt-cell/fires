@@ -78,7 +78,7 @@ def _grid(bbox_wgs84: tuple, dst_crs: str, resolution: float) -> tuple:
 
 def build_geotiff(aoi: dict, sensor: str, items: list, mode: str = "channels",
                   resolution: float | None = None, mask_clouds: bool = False,
-                  max_pixels: int = 30_000_000) -> tuple:
+                  max_pixels: int = 30_000_000, layer: str | None = None) -> tuple:
     if sensor not in BANDS:
         raise UserError("Неизвестный спутник для выгрузки GeoTIFF.")
     if not items:
@@ -108,8 +108,29 @@ def build_geotiff(aoi: dict, sensor: str, items: list, mode: str = "channels",
     if width > 20000 or height > 20000:
         raise UserError("Слишком большая сетка. Уменьшите AOI или разрешение.")
 
-    band_assets = [asset for asset, _ in BANDS[sensor]]
-    labels = [label for _, label in BANDS[sensor]]
+    view_layer = None
+    rescale_min = 0.0
+    rescale_max = 1.0
+    gamma = 1.0
+    if mode == "view":
+        mask_clouds = False
+        previews = mpc.PREVIEW_LAYERS.get(sensor) or []
+        view_layer = next(
+            (item for item in previews if item["id"] == layer),
+            previews[0] if previews else None,
+        )
+        if not view_layer:
+            raise UserError("Для этого спутника нет композитов для выгрузки.")
+        band_assets = list(view_layer["assets"])
+        labels = list(view_layer["assets"])
+        try:
+            rescale_min, rescale_max = [float(value) for value in view_layer["rescale"].split(",")]
+        except (KeyError, ValueError):
+            raise UserError("Некорректный диапазон композита.")
+        gamma = float(view_layer.get("gamma") or 1.0)
+    else:
+        band_assets = [asset for asset, _ in BANDS[sensor]]
+        labels = [label for _, label in BANDS[sensor]]
     assets = list(band_assets)
     if mask_clouds:
         assets.append(mpc.MASK_ASSET[sensor])
@@ -149,7 +170,10 @@ def build_geotiff(aoi: dict, sensor: str, items: list, mode: str = "channels",
         if mask_clouds:
             valid &= ~_cloud_mask(raw[len(band_assets)], sensor)
 
-        data = _scaled(spectral_raw, sensor)
+        if mode == "view":
+            data = spectral_raw.astype("float32")
+        else:
+            data = _scaled(spectral_raw, sensor)
         data[:, ~valid] = np.nan
 
         if merged is None:
@@ -178,6 +202,11 @@ def build_geotiff(aoi: dict, sensor: str, items: list, mode: str = "channels",
     date = (items[0].get("properties", {}).get("datetime") or "")[:10] or "scene"
     basename = f"{sensor}_{date}_aoi"
 
+    if mode == "view":
+        return _write_view_rgb(
+            merged, transform, dst_crs, sensor, labels,
+            rescale_min, rescale_max, gamma, basename, view_layer["id"],
+        )
     if mode == "rgb":
         return _write_rgb(merged, transform, dst_crs, sensor, basename)
     if mode != "channels":
@@ -222,6 +251,53 @@ def _write_channels(merged: np.ndarray, transform, dst_crs: str, sensor: str,
         content = mem.read()
 
     return content, f"{basename}_bands.tif"
+
+
+def _write_view_rgb(merged: np.ndarray, transform, dst_crs: str, sensor: str,
+                    labels: list, low: float, high: float, gamma: float,
+                    basename: str, layer_id: str) -> tuple:
+    data = (merged.astype("float32") - low) / (high - low)
+    data = np.clip(data, 0.0, 1.0) ** (1.0 / max(gamma, 0.01))
+    data = np.nan_to_num(data, nan=0.0)
+    rgb = (data * 255.0).astype("uint8")
+    if rgb.shape[0] < 3:
+        raise UserError("В композите меньше трёх каналов.")
+    rgb = rgb[:3]
+
+    height, width = rgb.shape[1], rgb.shape[2]
+    profile = {
+        "driver": "GTiff",
+        "height": height,
+        "width": width,
+        "count": 3,
+        "dtype": "uint8",
+        "crs": dst_crs,
+        "transform": transform,
+        "compress": "deflate",
+        "photometric": "RGB",
+        "nodata": 0,
+        "tiled": width >= 256 and height >= 256,
+        "blockxsize": 256,
+        "blockysize": 256,
+    }
+    if not profile["tiled"]:
+        profile.pop("blockxsize")
+        profile.pop("blockysize")
+
+    with MemoryFile() as mem:
+        with mem.open(**profile) as dst:
+            dst.write(rgb)
+            for index, label in enumerate(labels[:3], start=1):
+                dst.set_band_description(index, label)
+            dst.update_tags(
+                SENSOR=sensor,
+                SOURCE="Microsoft Planetary Computer",
+                LAYER=layer_id,
+                UNITS="8-bit view",
+            )
+        content = mem.read()
+
+    return content, f"{basename}_{layer_id}.tif"
 
 
 def _write_rgb(merged: np.ndarray, transform, dst_crs: str, sensor: str,

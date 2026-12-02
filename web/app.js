@@ -11,6 +11,7 @@ const state = {
   maxCloud: 60,
   layers: [],
   activeLayer: null,
+  selectedLayerId: null,
   firms: null,
 };
 
@@ -192,6 +193,7 @@ function resetResults() {
   state.selectedDate = null;
   state.searchId = null;
   state.layers = [];
+  state.selectedLayerId = null;
   $("dateList").innerHTML = "";
   $("mosaicInfo").textContent = "";
   previewGroup.clearLayers();
@@ -328,6 +330,7 @@ async function selectDate(date, element) {
     state.searchId = data.searchid;
     state.layers = data.layers;
     state.activeLayer = null;
+    state.selectedLayerId = null;
 
     renderLayers(data.layers);
     const coverage = data.coverage ?? 1;
@@ -370,6 +373,7 @@ function renderLayers(layers) {
     input.addEventListener("change", () => {
       previewGroup.clearLayers();
       state.activeLayer = tile;
+      state.selectedLayerId = layer.id;
       tile.addTo(previewGroup);
     });
 
@@ -379,6 +383,7 @@ function renderLayers(layers) {
 
     if (index === 0) {
       state.activeLayer = tile;
+      state.selectedLayerId = layer.id;
       tile.addTo(previewGroup);
     }
   });
@@ -714,6 +719,7 @@ $("exportTif").addEventListener("click", () => {
         sensor: state.sensor,
         date: state.selectedDate,
         mode: $("tifMode").value,
+        layer: state.selectedLayerId || "",
         resolution: Number($("tifResolution").value),
         mask_clouds: $("maskClouds").checked,
         max_cloud: state.maxCloud,

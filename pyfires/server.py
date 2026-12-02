@@ -73,7 +73,8 @@ class RateLimiter:
 # ---------- кэш готовых GeoTIFF ----------
 
 def _cache_key(aoi: dict, sensor: str, date: str, mode: str,
-               resolution, mask_clouds: bool, max_cloud: float) -> str:
+               resolution, mask_clouds: bool, max_cloud: float,
+               layer: str = "") -> str:
     material = {
         "v": CACHE_VERSION,
         "aoi": _round_geometry(aoi),
@@ -83,6 +84,7 @@ def _cache_key(aoi: dict, sensor: str, date: str, mode: str,
         "resolution": resolution,
         "mask": bool(mask_clouds),
         "cloud": max_cloud,
+        "layer": layer,
     }
     raw = json.dumps(material, sort_keys=True, ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
@@ -388,11 +390,12 @@ class Handler(BaseHTTPRequestHandler):
         date = payload.get("date") or ""
         max_cloud = float(payload.get("max_cloud", 100))
         mode = payload.get("mode") or "channels"
+        layer = payload.get("layer") or ""
         resolution = payload.get("resolution")
         resolution = float(resolution) if resolution else None
         mask_clouds = bool(payload.get("mask_clouds"))
 
-        key = _cache_key(aoi, sensor, date, mode, resolution, mask_clouds, max_cloud)
+        key = _cache_key(aoi, sensor, date, mode, resolution, mask_clouds, max_cloud, layer)
         cached = _cache_read(key)
         if cached:
             body, filename = cached
@@ -429,6 +432,7 @@ class Handler(BaseHTTPRequestHandler):
                     resolution=resolution,
                     mask_clouds=mask_clouds,
                     max_pixels=int(settings.get("max_output_pixels") or 30_000_000),
+                    layer=layer,
                 )
                 _cache_write(key, body, filename)
         finally:
