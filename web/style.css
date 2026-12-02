@@ -236,3 +236,10 @@ code { background: #f3efe8; padding: 1px 4px; border-radius: 4px; font-size: 11p
   font-family: Consolas, monospace;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
+.originals { margin-top: 8px; }
+.original-item { border-top: 1px solid var(--line); padding: 8px 0; }
+.original-item:first-child { border-top: none; }
+.original-meta { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.original-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.original-links a { font-size: 11.5px; color: var(--blue); text-decoration: none; }
+.original-links a:hover { text-decoration: underline; }

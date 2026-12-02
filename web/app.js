@@ -705,6 +705,72 @@ $("exportTif").addEventListener("click", () => {
     toast(error.message, "err", 8000);
   }
 });
+/* ---------- оригиналы MPC ---------- */
+
+async function showOriginals() {
+  const button = $("originalsBtn");
+  try {
+    const aoi = requireAoi();
+    if (!state.selectedDate) throw new Error("Сначала выберите дату снимка.");
+    setBusy(button, true, "⏳ Готовлю ссылки…");
+    const data = await api("/api/scene/assets", {
+      aoi,
+      sensor: state.sensor,
+      date: state.selectedDate,
+      max_cloud: state.maxCloud,
+    });
+    renderOriginals(data.items || []);
+  } catch (error) {
+    toast(error.message, "err", 9000);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+function renderOriginals(items) {
+  const box = $("originalsList");
+  box.innerHTML = "";
+  if (!items.length) {
+    box.innerHTML = '<p class="note">Сцен не найдено.</p>';
+    return;
+  }
+
+  items.forEach((item) => {
+    const block = document.createElement("div");
+    block.className = "original-item";
+
+    const meta = document.createElement("div");
+    meta.className = "original-meta";
+    meta.textContent =
+      `${item.date || ""} · ${item.id || ""}` +
+      (item.cloud !== null && item.cloud !== undefined ? ` · облака ${item.cloud}%` : "");
+    block.appendChild(meta);
+
+    const links = document.createElement("div");
+    links.className = "original-links";
+    (item.assets || []).forEach((asset) => {
+      const link = document.createElement("a");
+      link.href = asset.href;
+      link.target = "_blank";
+      link.rel = "noopener";
+      const size = asset.size ? ` · ${(asset.size / 1048576).toFixed(0)} МБ` : "";
+      link.textContent = `${asset.title}${asset.gsd ? ` (${asset.gsd} м)` : ""}${size}`;
+      links.appendChild(link);
+    });
+    block.appendChild(links);
+    box.appendChild(block);
+  });
+
+  const note = document.createElement("p");
+  note.className = "hint small";
+  note.textContent =
+    "Это полные тайлы MPC (COG GeoTIFF), не обрезанные по AOI. " +
+    "Ссылки живут около часа; если истекли — нажмите кнопку снова.";
+  box.appendChild(note);
+}
+
+document.getElementById("originalsBtn").addEventListener("click", showOriginals);
+
 /* ---------- настройки ---------- */
 
 async function loadConfig() {

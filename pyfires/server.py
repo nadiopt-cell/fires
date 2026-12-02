@@ -269,6 +269,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._handle_mosaic(payload)
             elif path == "/api/firms":
                 self._handle_firms(payload)
+            elif path == "/api/scene/assets":
+                self._handle_scene_assets(payload)
             elif path == "/api/export/shp":
                 self._handle_shp(payload)
             elif path == "/api/export/geojson":
@@ -348,6 +350,19 @@ class Handler(BaseHTTPRequestHandler):
             "stats": stats,
             "warnings": warnings,
         })
+
+    def _handle_scene_assets(self, payload: dict):
+        self._rate("assets_rate", "Слишком много запросов ссылок. Подождите минуту.")
+        aoi = validate_aoi(payload.get("aoi"))
+        sensor = payload.get("sensor") or "sentinel2"
+        date = payload.get("date") or ""
+
+        features = stac.search_items(sensor, aoi, date, date, 100)
+        if not features:
+            raise UserError("За выбранную дату сцен не найдено.")
+
+        selected = stac.select_items_for_aoi(features, aoi)
+        self._json({"items": mpc.scene_assets(sensor, selected)})
 
     def _handle_shp(self, payload: dict):
         features = payload.get("features") or []
@@ -441,6 +456,7 @@ def serve(host: str = "", port: int = 0):
     httpd.export_slots = threading.BoundedSemaphore(int(cfg.get("max_concurrent_exports") or 2))
     httpd.export_rate = RateLimiter(int(cfg.get("export_rate_limit") or 6))
     httpd.firms_rate = RateLimiter(int(cfg.get("firms_rate_limit") or 30))
+    httpd.assets_rate = RateLimiter(10)
 
     mode = "server" if cfg.get("server_mode") else "local"
     print(f"Просмотрщик пожаров ({mode}): http://{host}:{port}")
