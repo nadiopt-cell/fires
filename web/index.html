@@ -91,9 +91,10 @@
         <div class="checks">
           <label><input type="checkbox" value="viirs_noaa20" checked> VIIRS NOAA-20</label>
           <label><input type="checkbox" value="viirs_noaa21" checked> VIIRS NOAA-21</label>
-          <label><input type="checkbox" value="modis" checked> MODIS 1 км</label>
-          <label><input type="checkbox" value="viirs_snpp"> VIIRS Suomi-NPP</label>
+          <label><input type="checkbox" value="modis" title="MODIS Terra прекратил съёмку 01.12.2026; новые точки — только Aqua."> MODIS 1 км</label>
+          <label><input type="checkbox" value="viirs_snpp" title="Данные Suomi-NPP доступны по 02.11.2026."> VIIRS Suomi-NPP (архив)</label>
         </div>
+        <p class="hint small">MODIS Terra прекратил съёмку 01.12.2026 — доступен только Aqua. По умолчанию выбраны VIIRS NOAA-20/21 (375 м).</p>
         <label class="field">
           <span>Минимальная уверенность</span>
           <select id="confidence">

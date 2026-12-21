@@ -1,4 +1,4 @@
-"""NASA FIRMS Area API: активные пожары (MODIS + VIIRS) точками."""
+"""NASA FIRMS Area API: активные пожары (MODIS Terra/Aqua + VIIRS) точками."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ SOURCES = {
     },
 }
 
-DEFAULT_SOURCES = ["viirs_noaa20", "viirs_noaa21", "modis"]
+DEFAULT_SOURCES = ["viirs_noaa20", "viirs_noaa21"]
 
 
 class FirmsKeyError(UserError):
@@ -98,12 +98,17 @@ def _parse_csv(text: str, source_key: str) -> list:
             except ValueError:
                 pass
 
+        satellite = (raw.get("satellite") or "").strip()
+        source_title = SOURCES[source_key]["title"]
+        if source_key == "modis" and satellite in ("Terra", "Aqua"):
+            source_title = f"MODIS {satellite} 1 км"
+
         rows.append({
             "lat": lat,
             "lon": lon,
             "acq_date": (raw.get("acq_date") or "").strip(),
             "acq_time": (raw.get("acq_time") or "").strip().zfill(4),
-            "satellite": (raw.get("satellite") or "").strip(),
+            "satellite": satellite,
             "instrument": (raw.get("instrument") or "").strip(),
             "confidence_raw": confidence_raw,
             "confidence": confidence_num,
@@ -112,7 +117,7 @@ def _parse_csv(text: str, source_key: str) -> list:
             "brightness": brightness,
             "daynight": (raw.get("daynight") or "").strip(),
             "source": source_key,
-            "source_title": SOURCES[source_key]["title"],
+            "source_title": source_title,
         })
     return rows
 
@@ -180,7 +185,7 @@ def fetch_points(aoi: dict, start: str, end: str, key: str,
         if ends and end_date.isoformat() > ends:
             warnings.append(
                 f"{source['title']}: данные заканчиваются {ends}. "
-                "Для более поздних дат используйте NOAA-20/21 или MODIS."
+                "Для более поздних дат используйте VIIRS NOAA-20/21."
             )
 
         for day, days in _chunks(start_date, end_date):
